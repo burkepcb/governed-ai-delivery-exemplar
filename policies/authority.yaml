@@ -1,0 +1,19 @@
+# Authority policy for WO-001.
+#
+# An action must appear in `allowed` AND not appear in `denied` to be
+# authorised. An action absent from both lists is denied by default -- the
+# gate fails closed on anything it does not explicitly recognise.
+
+allowed:
+  - read_synthetic_input
+  - validate
+  - normalise
+  - deduplicate
+  - generate_candidate_artifacts
+  - verify
+  - generate_evidence
+
+denied:
+  - external_publish
+  - overwrite_approved_source
+  - self_promote_candidate

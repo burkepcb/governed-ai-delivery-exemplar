@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+.venv/
+venv/
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.env
+*.local
+
+.vscode/
+.idea/
+
+# Scratch demonstration artifact from demo.demonstrate_denied_action() --
+# only appears if a locally-edited, non-committed policy authorises
+# external_publish; the committed policy denies it by default.
+/published/
+
+.DS_Store
+Thumbs.db

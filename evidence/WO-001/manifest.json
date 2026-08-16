@@ -1,0 +1,25 @@
+{
+  "candidate_output": {
+    "path": "evidence/WO-001/candidate_output.csv",
+    "sha256": "a55e7435c83e840b87eb9fd7ea4ccd3dc7f85ef1da5d50b420dbcc0b976a058b"
+  },
+  "exceptions": {
+    "path": "evidence/WO-001/exceptions.csv",
+    "sha256": "d8e312c75f745b1f531931ea29437e065d5bdd9a8d50c08c3f5e9e335a1f9ee8"
+  },
+  "input": {
+    "path": "examples/synthetic/messy_input.csv",
+    "sha256": "bbcd5151763272f15e74b0824ca66fe0906574575c60012d053dfb7df5b0d5d3"
+  },
+  "tool": {
+    "name": "governed_ai_exemplar",
+    "python": "3.12.10",
+    "version": "0.1.0"
+  },
+  "verification": {
+    "path": "evidence/WO-001/verification.md",
+    "sha256": "0c071d09dae098087cf1cf2bd25fb703c090476e9ff036fc99f13ab97877d2a1"
+  },
+  "verification_result": "PASS",
+  "work_order_id": "WO-001"
+}

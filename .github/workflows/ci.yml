@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -I -m pip install --upgrade pip
+      - run: python -I -m pip install -e ".[dev]"
+      # Isolated mode: PYTHONPATH and user site-packages are ignored, so the
+      # checked-out clone's implementation is the one that runs.
+      - run: python -I -m governed_ai_exemplar.verify
