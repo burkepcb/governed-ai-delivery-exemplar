@@ -8,6 +8,8 @@ and single-source, every artifact carries SHA-256 evidence, and success
 never automatically becomes approval. A human decision is always the last
 step.
 
+**Related case study:** [Control Assurance Case Study](https://github.com/burkepcb/control-assurance-case-study) applies the same bounded, evidence-first approach to cybersecurity control-evidence review.
+
 ## Delivery flow
 
 ```text
