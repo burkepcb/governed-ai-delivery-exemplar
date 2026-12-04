@@ -44,7 +44,7 @@ def load_authority(policy_path: Path) -> tuple[frozenset[str], frozenset[str]]:
     """
     try:
         text = policy_path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise PolicyError(f"POLICY_UNREADABLE: {policy_path}: {exc}") from exc
 
     sections: dict[str, set[str]] = {}

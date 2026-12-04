@@ -104,3 +104,14 @@ def test_committed_policy_still_parses_and_denies_the_unknown() -> None:
     assert authority.authorise("verify") is True
     assert authority.authorise("external_publish") is False
     assert authority.authorise("never_heard_of_this_action") is False
+
+
+def test_module_rejects_non_utf8_policy_before_writes(
+    isolated_demo: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    demo.POLICY_PATH.write_bytes(b"\xff")
+
+    assert demo.main() == 2
+    assert "POLICY_UNREADABLE" in capsys.readouterr().err
+    assert not demo.EVIDENCE_DIR.exists()
+    assert not demo.PUBLISHED_DIR.exists()

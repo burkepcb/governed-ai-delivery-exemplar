@@ -4,9 +4,9 @@
 
 This repository demonstrates a governed AI delivery pattern (Intent →
 Bounded Work → Implementation → Authority Gate → Verification → Evidence →
-Human Decision) publicly. The pattern itself was proven on private, domain-specific
-production systems that contain production business logic and other content
-that cannot be shared.
+Human Decision) publicly. Private workflow design informed the exemplar.
+That private work contains business logic and other content that cannot be
+shared.
 
 ## Decision
 
@@ -26,11 +26,9 @@ Build a standalone repository containing only:
 The repository has its own root commit and does not carry over git history
 or domain implementation from any private repository.
 
-No open-source licence is granted. `COPYRIGHT.md` asserts all rights
-reserved. This is a deliberate V1 choice, not an oversight: the repository's
-purpose at this stage is show-and-tell for technical evaluation, not
-third-party reuse. This can be revisited as a separate decision before
-publication.
+The repository is for technical evaluation. The [copyright
+notice](../../COPYRIGHT.md) reserves all rights. Any change to reuse terms
+is a separate decision.
 
 ## Alternatives considered
 
@@ -43,8 +41,8 @@ publication.
 
 ## Consequences
 
-- The exemplar is deliberately small and cannot demonstrate every
-  capability of the private systems it is inspired by.
+- The exemplar is deliberately small. It shows the pattern on one
+  synthetic workflow, not the private work that informed it.
 - Anyone extending this repository publicly must keep new content
   synthetic and generic, or open a new decision record explaining why an
   exception is warranted.
@@ -52,6 +50,10 @@ publication.
 ## Date
 
 2026-08-16
+
+Amended 2026-12-04: the context now says that private workflow design
+informed the exemplar, replacing the earlier claim about where the pattern
+was proven.
 
 ## Reviewer
 
