@@ -72,9 +72,8 @@ byte. On Ubuntu the only difference was the manifest's recorded Python
 version. The [August baseline CI run](https://github.com/burkepcb/governed-ai-delivery-exemplar/actions/runs/32316320308)
 passed on Windows with Python 3.11.
 
-The [6 December CI run](https://github.com/burkepcb/governed-ai-delivery-exemplar/actions/runs/47593635766)
-for the merged commit `5d3cfc7` passed lint, all 152 tests and evidence
-verification on Windows with Python 3.11.
+Release commit `5f76529` passed lint, all 152 tests and evidence verification
+on Windows with Python 3.11 in the [6 December 2026 CI run](https://github.com/burkepcb/governed-ai-delivery-exemplar/actions/runs/47600770014).
 
 ## What "verified" means here
 
