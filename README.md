@@ -16,19 +16,6 @@ demo below. The [Control Assurance Case Study](https://github.com/burkepcb/contr
 shows how a static reviewer pack applies the same approach to control
 evidence.
 
-## A small paid pilot
-
-I can help design and test a workflow for one recurring task. We agree on a
-small input set and acceptance criteria with your reviewer, and choose
-checks based on what could go wrong. I build the workflow and return
-candidate results, exceptions and a short record of what the reviewer
-accepted, corrected or left open.
-
-Where there is a comparable baseline, we would compare total hands-on
-time, including review and corrections. We would also record elapsed time
-and tool cost where available, keeping setup separate from repeat runs.
-The result helps you decide whether to continue, revise the workflow or stop.
-
 ## Five-minute demo
 
 Windows (PowerShell):
@@ -84,6 +71,10 @@ On Windows the demo reproduced all four committed evidence files byte for
 byte. On Ubuntu the only difference was the manifest's recorded Python
 version. The [August baseline CI run](https://github.com/burkepcb/governed-ai-delivery-exemplar/actions/runs/32316320308)
 passed on Windows with Python 3.11.
+
+The [6 December CI run](https://github.com/burkepcb/governed-ai-delivery-exemplar/actions/runs/47593635766)
+for the merged commit `5d3cfc7` passed lint, all 152 tests and evidence
+verification on Windows with Python 3.11.
 
 ## What "verified" means here
 
