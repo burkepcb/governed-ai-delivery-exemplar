@@ -1,14 +1,22 @@
 # Security
 
-This repository is public by intent and contains only synthetic, fabricated
-data. It has no runtime network access and no API/AI dependency, and no
-credentials of any kind. No network or external publication capability
-exists anywhere in this codebase. The demo's gated `external_publish`
-action (see `policies/authority.yaml`) is a deliberately local, reversible
-publication simulation that writes a gitignored file under `published/`
-when explicitly authorised on a scratch policy, used solely to demonstrate
-that the authority gate controls a real side effect — it does not reach any
-network destination or external service.
+The demo uses synthetic data and runs locally without network services or
+credentials. A scratch policy can allow the `external_publish` simulation
+to write an ignored file under `published/`. The supplied policy blocks
+that write.
+
+## Trusted local checkout
+
+The demo and verifier assume a trusted local checkout whose files stay
+in place during the run. Before writing evidence, the demo checks that each
+destination is the path set by the implementation, with no symlink or
+junction redirect. Existing parents must be directories and an existing
+target must be a regular file. The command also checks the publication
+destination at this point if policy permits the simulation. A failed
+initial check stops the command before any evidence or publication write.
+
+The authority policy applies to the actions the demo declares and checks.
+All other access is governed by the operating environment.
 
 ## Reporting a suspected leak
 

@@ -36,5 +36,4 @@ State, briefly:
 
 In order: (1) disclosure/provenance, (2) correctness and safety, (3) missing
 tests or misleading docs, (4) unnecessary complexity or dependencies.
-Formatting is enforced by `ruff` via the canonical verifier, not by review
-comments.
+The canonical verifier runs Ruff for lint checks.

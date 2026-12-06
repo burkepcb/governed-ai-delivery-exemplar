@@ -97,6 +97,15 @@ def _declared_path_problems(key: str, entry: Any) -> list[str]:
     return problems
 
 
+def _resolves_in_place(path: Path, root: Path, relpath: str) -> bool:
+    """True when `path` resolves to exactly `root/relpath`, with no symlink,
+    junction, or other redirect on any component below the root."""
+    try:
+        return path.resolve() == root.resolve() / relpath
+    except (OSError, RuntimeError):  # e.g. a link loop
+        return False
+
+
 def _canonical_location_problems(key: str, root: Path) -> tuple[Path | None, list[str]]:
     """Confirm the canonical location resolves to itself inside the root.
 
@@ -105,9 +114,44 @@ def _canonical_location_problems(key: str, root: Path) -> tuple[Path | None, lis
     while every path string still looked canonical."""
     expected = CANONICAL_ARTIFACT_PATHS[key]
     artifact_path = root / expected
-    if artifact_path.resolve() != root.resolve() / expected:
+    if not _resolves_in_place(artifact_path, root, expected):
         return None, [f"{key}: canonical artifact path redirects outside its own location"]
     return artifact_path, []
+
+
+def destination_problems(key: str, path: Path, root: Path, expected_relpath: str) -> list[str]:
+    """Reasons an implementation-owned output location is unsafe to write.
+
+    Writers call this before creating anything, so a refused destination
+    leaves the tree byte-for-byte as it was. It applies the same rule the
+    read side applies -- the location must be the expected repo-relative path
+    and must resolve to itself -- plus the shape a writer needs: every
+    existing ancestor below the root is a directory and an existing target is
+    a regular file.
+
+    The checkout root itself is trusted, and nothing here defends against a
+    concurrent local process changing the tree between this check and the
+    write; see SECURITY.md."""
+    try:
+        relpath = path.relative_to(root).as_posix()
+    except ValueError:
+        return [f"{key}: destination {path} is outside the repository root"]
+    if relpath != expected_relpath:
+        return [
+            f"{key}: destination {relpath!r} is not the implementation-owned path "
+            f"{expected_relpath!r}"
+        ]
+    if not _resolves_in_place(path, root, expected_relpath):
+        return [f"{key}: destination {expected_relpath} redirects outside its own location"]
+
+    problems: list[str] = []
+    for parent in reversed(path.relative_to(root).parents[:-1]):
+        if (root / parent).exists() and not (root / parent).is_dir():
+            problems.append(f"{key}: parent {parent.as_posix()} exists but is not a directory")
+            return problems
+    if path.exists() and not path.is_file():
+        problems.append(f"{key}: destination {expected_relpath} exists but is not a regular file")
+    return problems
 
 
 def check_required_artifacts(manifest_path: Path) -> list[str]:
@@ -216,10 +260,15 @@ def check_manifest_against_disk(manifest_path: Path, root: Path) -> list[str]:
     return problems
 
 
-def check_pipeline_reproducibility(input_path: Path, manifest_path: Path, root: Path) -> list[str]:
-    """Regenerate candidate output from the synthetic input in an isolated
-    location and confirm it hashes to the same value recorded in the
-    manifest, proving the pipeline is deterministic.
+def check_pipeline_reproducibility(
+    input_path: Path,
+    manifest_path: Path,
+    root: Path,
+    *,
+    expected_verification_result: str | None = None,
+) -> list[str]:
+    """Regenerate candidate output from the synthetic input in a temporary
+    location and confirm it hashes to the value recorded in the manifest.
 
     exceptions.csv is regenerated and compared the same way: a manifest and
     on-disk exceptions.csv that agree with each other, but disagree with
@@ -230,10 +279,10 @@ def check_pipeline_reproducibility(input_path: Path, manifest_path: Path, root: 
     The verification report is read from its canonical location, never from
     the path the manifest names, and its expected text is derived from the
     freshly regenerated row counts, this module's own canonical
-    WORK_ORDER_ID constant, and the manifest's verification_result -- so the
-    human-readable report stays a derivation of the evidence state rather
-    than independently trusted prose that could disagree with it. The
-    canonical constant is used deliberately instead of the manifest's own
+    WORK_ORDER_ID constant, and the verification result. The demo supplies
+    the proposed result while its manifest is PENDING. The canonical verifier
+    uses the final result recorded in the manifest. The canonical constant
+    is used deliberately instead of the manifest's own
     work_order_id field: that field is untrusted input, and deriving
     expected content from it would let a poisoned work_order_id pass as long
     as the report and its hash were regenerated to match."""
@@ -278,7 +327,9 @@ def check_pipeline_reproducibility(input_path: Path, manifest_path: Path, root: 
             # read below raise FileNotFoundError out of the gate.
             problems.append(f"verification: missing artifact at {canonical}")
             return problems
-        verification_result = manifest.get("verification_result")
+        verification_result = expected_verification_result
+        if verification_result is None:
+            verification_result = manifest.get("verification_result")
         expected_state = (
             "CANDIDATE_VERIFIED" if verification_result == "PASS" else "CANDIDATE_REJECTED"
         )
@@ -289,8 +340,7 @@ def check_pipeline_reproducibility(input_path: Path, manifest_path: Path, root: 
             candidate_row_count=len(result.candidate_rows),
             exception_row_count=len(result.exception_rows),
         )
-        actual_report = report_path.read_text(encoding="utf-8")
-        if actual_report != expected_report:
+        if report_path.read_bytes() != expected_report.encode("utf-8"):
             problems.append("verification: report content does not match derived evidence state")
 
     return problems

@@ -67,7 +67,21 @@ def build_verification_report(
 ) -> str:
     """Derive the human-readable verification report text from the evidence
     state, so the report is a deterministic function of the same values the
-    manifest records rather than independently trusted prose."""
+    manifest records rather than independently trusted prose.
+
+    A verified candidate awaits a human promotion decision. A rejected one is
+    not eligible for promotion, so its report says to correct and rerun
+    rather than implying that a decision is pending."""
+    if state == "CANDIDATE_VERIFIED":
+        outcome = [
+            f"State: {state}. No automatic promotion to APPROVED or PUBLISHED.",
+            "A human decision remains outstanding.",
+        ]
+    else:
+        outcome = [
+            f"State: {state}. Not eligible for promotion.",
+            "Correct the input or pipeline and rerun the demo.",
+        ]
     lines = [
         f"# Verification report - {work_order_id}",
         "",
@@ -75,8 +89,7 @@ def build_verification_report(
         f"Candidate rows: {candidate_row_count}",
         f"Exception rows: {exception_row_count}",
         "",
-        f"State: {state}. No automatic promotion to APPROVED or PUBLISHED.",
-        "A human decision remains outstanding.",
+        *outcome,
         "",
     ]
     return "\n".join(lines)
